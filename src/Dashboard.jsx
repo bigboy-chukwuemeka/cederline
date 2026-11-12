@@ -11,14 +11,44 @@ function getCurrentIsoTimestamp() {
 }
 
 const navigation = [
-  { label: 'Dashboard', icon: 'dashboard' },
-  { label: 'Accounts', icon: 'accounts' },
-  { label: 'Pay & Transfer', icon: 'transfer' },
-  { label: 'Insights', icon: 'insights' },
-  { label: 'Statements', icon: 'statements' },
-  { label: 'Alerts', icon: 'alerts' },
-  { label: 'Profile', icon: 'profile' },
+  { label: 'Dashboard', icon: 'dashboard', href: '/dashboard' },
+  { label: 'Accounts', icon: 'accounts', href: '/dashboard/accounts' },
+  { label: 'Pay & Transfer', icon: 'transfer', href: '/dashboard/transfers' },
+  { label: 'Cards', icon: 'accounts', href: '/dashboard/cards' },
+  { label: 'Transactions', icon: 'statements', href: '/dashboard/transactions' },
+  { label: 'Insights', icon: 'insights', href: '/dashboard/insights' },
+  { label: 'Statements', icon: 'statements', href: '/dashboard/statements' },
+  { label: 'Security', icon: 'profile', href: '/dashboard/security' },
+  { label: 'Alerts', icon: 'alerts', href: '/dashboard/alerts' },
+  { label: 'Settings', icon: 'profile', href: '/dashboard/settings' },
 ]
+
+const dashboardRoutePages = {
+  '/dashboard': 'Dashboard',
+  '/dashboard/accounts': 'Accounts',
+  '/dashboard/transactions': 'Recent transactions',
+  '/dashboard/transfers': 'Pay & Transfer',
+  '/dashboard/cards': 'Cards',
+  '/dashboard/insights': 'Insights',
+  '/dashboard/statements': 'Statements',
+  '/dashboard/alerts': 'Alerts',
+  '/dashboard/settings': 'Profile',
+  '/dashboard/security': 'Security',
+}
+
+const dashboardPageRoutes = {
+  Dashboard: '/dashboard',
+  Accounts: '/dashboard/accounts',
+  'Pay & Transfer': '/dashboard/transfers',
+  Cards: '/dashboard/cards',
+  Insights: '/dashboard/insights',
+  Statements: '/dashboard/statements',
+  Security: '/dashboard/security',
+  Alerts: '/dashboard/alerts',
+  Settings: '/dashboard/settings',
+  Profile: '/dashboard/settings',
+  'Recent transactions': '/dashboard/transactions',
+}
 
 const globalSearchHelp = [
   { title: 'Send money to someone', detail: 'Search recipients and review a transfer', page: 'Pay & Transfer', keywords: 'recipient transfer pay someone account number' },
@@ -56,6 +86,17 @@ function formatAccountBalance(balance, currency = 'USD') {
     style: 'currency',
     currency: currency.trim() || 'USD',
   }).format(Number(balance))
+}
+
+function getDepositBalanceGroups(accounts) {
+  const balances = new Map()
+  accounts
+    .filter((account) => ['checking', 'savings', 'cd'].includes(account.account_type) && ['open', 'on_hold'].includes(account.status))
+    .forEach((account) => {
+      const currency = account.currency?.trim() || 'USD'
+      balances.set(currency, (balances.get(currency) || 0) + Number(account.balance))
+    })
+  return [...balances].map(([currency, balance]) => ({ currency, balance }))
 }
 
 function normalizeSearchText(value) {
@@ -143,6 +184,8 @@ function Icon({ name, size = 22 }) {
   const paths = {
     menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
+    eye: <><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></>,
+    eyeOff: <><path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a16.2 16.2 0 0 1-3.1 3.7M6.2 6.3C3.9 7.8 2.5 12 2.5 12s3.5 6 9.5 6a10.7 10.7 0 0 0 3.2-.5" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>,
     dashboard: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></>,
     accounts: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 9h18m-5 5h3" /></>,
     transfer: <><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4" /></>,
@@ -3042,7 +3085,7 @@ function ProfilePage({ authEmail, onActionFeedback, onManageAlerts, onSaveSettin
         <p>Your details. Your preferences. Your peace of mind.</p>
       </section>
 
-      <aside className="profile-page__demo-note" role="note">
+      <aside className="profile-page__account-note" role="note">
         <span aria-hidden="true">i</span>
         <div>
           <strong>Signed-in account</strong>
@@ -3601,8 +3644,8 @@ function PayTransferPage({ accounts, onActionFeedback, onReturnToDashboard, onTr
     />
   )
 }
-function Dashboard({ onSignOut, user }) {
-  const [activePage, setActivePage] = useState('Dashboard')
+function Dashboard({ onSignOut, routePath, user }) {
+  const [activePage, setActivePage] = useState(() => dashboardRoutePages[routePath] || 'Dashboard')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [globalSearchQuery, setGlobalSearchQuery] = useState('')
@@ -3622,6 +3665,7 @@ function Dashboard({ onSignOut, user }) {
   const [accountsLoading, setAccountsLoading] = useState(true)
   const [accountsError, setAccountsError] = useState('')
   const [accountsReloadKey, setAccountsReloadKey] = useState(0)
+  const [balanceHidden, setBalanceHidden] = useState(false)
   const [historyTransactions, setHistoryTransactions] = useState([])
   const [historyLoading, setHistoryLoading] = useState(true)
   const [historyError, setHistoryError] = useState('')
@@ -4307,12 +4351,22 @@ function Dashboard({ onSignOut, user }) {
     if (pageTransitionTimer.current) window.clearTimeout(pageTransitionTimer.current)
     setPageTransitionLoading(true)
     setActivePage(page)
+    window.history.pushState(null, '', dashboardPageRoutes[page] || '/dashboard')
     window.scrollTo({ top: 0, behavior: 'smooth' })
     pageTransitionTimer.current = window.setTimeout(() => {
       setPageTransitionLoading(false)
       pageTransitionTimer.current = null
     }, 900)
   }
+
+  useEffect(() => {
+    function syncPageFromUrl() {
+      const page = dashboardRoutePages[window.location.pathname.replace(/\/+$/, '') || '/dashboard'] || 'Dashboard'
+      setActivePage(page)
+    }
+    window.addEventListener('popstate', syncPageFromUrl)
+    return () => window.removeEventListener('popstate', syncPageFromUrl)
+  }, [])
 
   async function handleSignOut() {
     setSignOutError('Signing out…')
@@ -4392,6 +4446,7 @@ function Dashboard({ onSignOut, user }) {
 
   const latestUnreadNotification = notifications.find((item) => !item.read_at)
   const popupNotification = notifications.find((item) => item.id === popupNotificationId && !item.read_at)
+  const depositBalances = getDepositBalanceGroups(accounts)
   const pageDataLoading = {
     Dashboard: accountsLoading || historyLoading || transactionLoading,
     Accounts: accountsLoading,
@@ -4472,17 +4527,37 @@ function Dashboard({ onSignOut, user }) {
         <nav className="dashboard__nav" aria-label="Main navigation">
           {navigation.map((item) => (
             <a
-              aria-current={activePage === item.label || (item.label === 'Dashboard' && activePage === 'Recent transactions') ? 'page' : undefined}
-              className={`dashboard__nav-link${activePage === item.label || (item.label === 'Dashboard' && activePage === 'Recent transactions') ? ' is-active' : ''}`}
-              href={`#${item.label.toLowerCase().replaceAll(' ', '-').replace('&', 'and')}`}
+              aria-current={
+                activePage === item.label ||
+                (item.label === 'Settings' && activePage === 'Profile') ||
+                (item.label === 'Security' && activePage === 'Alerts') ||
+                (item.label === 'Dashboard' && (activePage === 'Recent transactions' || activePage === 'Insights')) ||
+                (item.label === 'Transactions' && activePage === 'Recent transactions') ||
+                (item.label === 'Accounts' && activePage === 'Statements')
+                  ? 'page'
+                  : undefined
+              }
+              className={`dashboard__nav-link${activePage === item.label ||
+                (item.label === 'Settings' && activePage === 'Profile') ||
+                (item.label === 'Security' && activePage === 'Alerts') ||
+                (item.label === 'Dashboard' && (activePage === 'Recent transactions' || activePage === 'Insights')) ||
+                (item.label === 'Transactions' && activePage === 'Recent transactions') ||
+                (item.label === 'Accounts' && activePage === 'Statements')
+                ? ' is-active'
+                : ''}`}
+              href={item.href}
               key={item.label}
               onClick={(event) => {
                 setMobileMenuOpen(false)
                 mobileMenuButtonRef.current?.focus()
-                if (item.label === 'Dashboard' || item.label === 'Accounts' || item.label === 'Pay & Transfer' || item.label === 'Insights' || item.label === 'Statements' || item.label === 'Alerts' || item.label === 'Profile') {
-                  event.preventDefault()
-                  navigateToPage(item.label)
-                }
+                event.preventDefault()
+                navigateToPage(
+                  item.label === 'Transactions'
+                    ? 'Recent transactions'
+                    : item.label === 'Settings'
+                      ? 'Profile'
+                      : item.label,
+                )
               }}
             >
               <Icon name={item.icon} />
@@ -4493,7 +4568,7 @@ function Dashboard({ onSignOut, user }) {
 
         <div className="dashboard__sidebar-footer">
           <p>A little clarity. Every day.</p>
-          <a className="dashboard__support-link" href="#help">
+          <a className="dashboard__support-link" href="/help">
             <span aria-hidden="true">?</span>
             Help &amp; support
           </a>
@@ -4761,6 +4836,29 @@ function Dashboard({ onSignOut, user }) {
               userId={user?.id}
             />
           </div>
+        ) : activePage === 'Security' ? (
+          <div className="dashboard__content">
+            <ProfilePage
+              authEmail={user?.email || ''}
+              onActionFeedback={showActionFeedback}
+              onManageAlerts={() => navigateToPage('Alerts')}
+              onSaveSettings={saveProfileSettings}
+              userId={user?.id}
+            />
+          </div>
+        ) : activePage === 'Cards' ? (
+          <div className="dashboard__content">
+            <section className="dashboard__intro" aria-labelledby="cards-title">
+              <h1 id="cards-title">Cards</h1>
+              <p>Information and support for your Cedarline cards.</p>
+            </section>
+            <section className="dashboard__empty" aria-labelledby="cards-unavailable-title">
+              <span className="dashboard__empty-icon" aria-hidden="true">▰</span>
+              <h3 id="cards-unavailable-title">Card services are currently unavailable</h3>
+              <p>Card controls are not available in online banking right now. Visit the Help Centre for assistance with your card.</p>
+              <a className="dashboard__button" href="/help">Visit Help Centre</a>
+            </section>
+          </div>
         ) : activePage === 'Recent transactions' ? (
           <div className="dashboard__content">
             <RecentTransactionsPage
@@ -4780,26 +4878,53 @@ function Dashboard({ onSignOut, user }) {
             <p>A clear view of your money. A fresh start for what’s next.</p>
           </section>
 
-          <section className="dashboard__balance" aria-label="Total deposit balance">
-            <div className="dashboard__balance-copy">
-              <p className="dashboard__eyebrow">Total deposit balance</p>
-              <p className="dashboard__total">{accountsLoading ? 'Loading…' : accountsError ? 'Unavailable' : formatAccountBalance(accounts.filter((account) => ['checking', 'savings', 'cd'].includes(account.account_type) && ['open', 'on_hold'].includes(account.status)).reduce((total, account) => total + Number(account.balance), 0))}</p>
-              <p className="dashboard__balance-note">Checking, savings &amp; CD · {accountsError ? 'Balance could not be loaded' : accountsLoading ? 'Loading balances' : 'Balances from your accounts'}</p>
-            </div>
+          <div className="dashboard__overview">
+            <section className="dashboard__balance" aria-label="Total account balance">
+              <div className="dashboard__balance-copy">
+                <div className="dashboard__balance-heading">
+                  <p className="dashboard__eyebrow">Total account balance</p>
+                  <button
+                    aria-label={balanceHidden ? 'Show balances' : 'Hide balances'}
+                    aria-pressed={balanceHidden}
+                    className="dashboard__balance-visibility"
+                    onClick={() => setBalanceHidden((hidden) => !hidden)}
+                    type="button"
+                  >
+                    <Icon name={balanceHidden ? 'eyeOff' : 'eye'} size={19} />
+                  </button>
+                </div>
+                <div className={`dashboard__total-list${depositBalances.length > 1 ? ' is-multiple' : ''}`} aria-live="polite">
+                  {accountsLoading ? (
+                    <p className="dashboard__total">Loading…</p>
+                  ) : accountsError ? (
+                    <p className="dashboard__total">Unavailable</p>
+                  ) : depositBalances.length ? depositBalances.map(({ balance, currency }) => (
+                    <p className="dashboard__total" key={currency}>
+                      {balanceHidden ? '••••••' : formatAccountBalance(balance, currency)}
+                      {depositBalances.length > 1 && <span>{currency}</span>}
+                    </p>
+                  )) : (
+                    <p className="dashboard__total">{balanceHidden ? '••••••' : '—'}</p>
+                  )}
+                </div>
+                <div className="dashboard__balance-divider" />
+                <p className="dashboard__balance-note">Across your Cedarline accounts</p>
+              </div>
+            </section>
             <div className="dashboard__quick-actions">
               <button className="dashboard__button dashboard__button--primary" onClick={() => navigateToPage('Pay & Transfer')} type="button">
-                <Icon name="transfer" />
+                <Icon name="transfer" size={19} />
                 Transfer
               </button>
               <div>
                 <button className="dashboard__button" onClick={() => navigateToPage('Pay & Transfer')} type="button">
-                  <Icon name="send" />
+                  <Icon name="send" size={19} />
                   Send Money
                 </button>
                 <span>Zelle / External</span>
               </div>
             </div>
-          </section>
+          </div>
           {accountsError && <p className="dashboard__data-error" role="alert">{accountsError}</p>}
 
           <section className="dashboard__accounts-section" id="accounts" aria-labelledby="accounts-title">
@@ -4830,7 +4955,7 @@ function Dashboard({ onSignOut, user }) {
                   <span aria-label={`Account ending in ${display.lastFour}`}>•• {display.lastFour}</span>
                 </div>
                 <p className="dashboard__account-label">{display.balanceLabel}</p>
-                <p className="dashboard__account-balance">{formatAccountBalance(account.balance, account.currency)}</p>
+                <p className="dashboard__account-balance">{balanceHidden ? '••••••' : formatAccountBalance(account.balance, account.currency)}</p>
                 <p className="dashboard__account-description">{display.description}</p>
                 <div className="dashboard__account-hold-slot">
                   {account.status === 'on_hold' && (
@@ -4852,15 +4977,6 @@ function Dashboard({ onSignOut, user }) {
             </div>
           </section>
 
-          <aside className="dashboard__welcome">
-            <Icon name="plant" size={34} />
-            <div>
-              <h2>Welcome to your next chapter</h2>
-              <p>Add money to your checking account to start using transfers and payments.</p>
-            </div>
-            <button className="dashboard__button" onClick={() => navigateToPage('Pay & Transfer')} type="button">Add money</button>
-          </aside>
-
           <div className="dashboard__widgets">
             <section className="dashboard__transactions dashboard__panel" id="transactions" aria-labelledby="transactions-title">
               <div className="dashboard__panel-heading">
@@ -4871,7 +4987,7 @@ function Dashboard({ onSignOut, user }) {
                 <a className="dashboard__section-link" href="#transactions" onClick={(event) => {
                   event.preventDefault()
                   navigateToPage('Recent transactions')
-                }}>See all</a>
+                }}>View all</a>
               </div>
               <div className="dashboard__transaction-head" aria-hidden="true">
                 <span>Date</span>
@@ -4965,6 +5081,15 @@ function Dashboard({ onSignOut, user }) {
               }}>Explore insights <span aria-hidden="true">→</span></a>
             </section>
           </div>
+
+          <aside className="dashboard__welcome">
+            <Icon name="plant" size={34} />
+            <div>
+              <h2>Welcome to your next chapter</h2>
+              <p>Add money to your checking account to start using transfers and payments.</p>
+            </div>
+            <button className="dashboard__button" onClick={() => navigateToPage('Pay & Transfer')} type="button">Add money</button>
+          </aside>
         </div>
         )}
       </div>

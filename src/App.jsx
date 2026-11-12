@@ -3,6 +3,15 @@ import './App.css'
 import ActionToast from './ActionToast.jsx'
 import AdminAccessDenied, { AdminLayout } from './AdminLayout.jsx'
 import Dashboard from './Dashboard.jsx'
+import ExistingFooter from './ExistingFooter.jsx'
+import LoginPage from './pages/Login.jsx'
+import homePersonalImage from './assets/images/personal-banking.jpg'
+import homeBusinessImage from './assets/images/business-banking.jpg'
+import homeMoneyArticleImage from './assets/images/insight-money.jpg'
+import homeBusinessArticleImage from './assets/images/insight-business.jpg'
+import homeDigitalArticleImage from './assets/images/insight-digital.jpg'
+import PublicLayout from './components/PublicLayout.jsx'
+import PublicSite from './PublicSite.jsx'
 import { isAdminUser } from './lib/adminAuth.js'
 import {
   ACCOUNT_APP_PATH,
@@ -17,6 +26,37 @@ const MAX_ID_FILE_SIZE = 10 * 1024 * 1024
 const SIGN_IN_SLOW_NOTICE_DELAY = 8000
 const SIGN_IN_TIMEOUT = 30000
 const isAdminPath = isAdminPathname()
+const currentPathname = window.location.pathname.replace(/\/+$/, '') || '/'
+const isCustomerDashboardPath = currentPathname === '/dashboard' || currentPathname.startsWith('/dashboard/')
+const customerDashboardPaths = [
+  '/dashboard',
+  '/dashboard/accounts',
+  '/dashboard/transactions',
+  '/dashboard/transfers',
+  '/dashboard/cards',
+  '/dashboard/settings',
+  '/dashboard/security',
+  '/dashboard/insights',
+  '/dashboard/statements',
+  '/dashboard/alerts',
+]
+const publicWebsitePaths = [
+  '/about',
+  '/personal-banking',
+  '/business-banking',
+  '/digital-banking',
+  '/services',
+  '/security',
+  '/contact',
+  '/help',
+  '/faq',
+  '/insights',
+  '/privacy',
+  '/terms',
+]
+const isPublicWebsitePath = currentPathname === '/' ||
+  publicWebsitePaths.includes(currentPathname) ||
+  currentPathname.startsWith('/insights/')
 
 function formatUsPhoneInput(value) {
   let digits = String(value || '').replace(/\D/g, '')
@@ -117,7 +157,11 @@ function App() {
       ? 'reset-password'
       : isAdminPath || window.location.pathname.startsWith(ACCOUNT_APP_PATH)
         ? 'sign-in'
-        : 'welcome',
+        : isCustomerDashboardPath || currentPathname === '/login'
+          ? supabase ? 'dashboard' : 'sign-in'
+          : currentPathname === '/open-account'
+            ? 'create-account'
+            : 'welcome',
   )
   const [authUser, setAuthUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(Boolean(supabase))
@@ -150,6 +194,7 @@ function App() {
 
   useEffect(() => {
     if (!supabase) {
+      if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login')
       return undefined
     }
 
@@ -160,7 +205,9 @@ function App() {
       if (event === 'PASSWORD_RECOVERY') {
         setMode('reset-password')
       } else if (event === 'SIGNED_OUT') {
-        setMode(isAdminPath ? 'sign-in' : 'welcome')
+        const signedOutFromDashboard = window.location.pathname.startsWith('/dashboard')
+        if (signedOutFromDashboard && !isAdminPath) window.history.replaceState(null, '', '/login')
+        setMode(isAdminPath || signedOutFromDashboard || currentPathname === '/login' ? 'sign-in' : 'welcome')
       }
     })
 
@@ -169,12 +216,19 @@ function App() {
       if (error) {
         setAuthMessage(getFriendlyErrorMessage(error, 'We could not check your secure session. Please try again.'))
         setAuthMessageType('error')
+        if (isCustomerDashboardPath || currentPathname === '/login') {
+          if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login')
+          setMode('sign-in')
+        }
       } else {
         setAuthUser(session?.user ?? null)
         if (session && isPasswordRecoveryPath()) {
           setMode('reset-password')
         } else if (session) {
           await continueAuthenticatedSession(session.user)
+        } else if (isCustomerDashboardPath || currentPathname === '/login') {
+          if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login')
+          setMode('sign-in')
         }
       }
       setAuthLoading(false)
@@ -182,6 +236,10 @@ function App() {
       if (!isMounted) return
       setAuthMessage(getFriendlyErrorMessage(error, 'We could not check your secure session. Please try again.'))
       setAuthMessageType('error')
+      if (isCustomerDashboardPath || currentPathname === '/login') {
+        if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login')
+        setMode('sign-in')
+      }
       setAuthLoading(false)
     })
 
@@ -193,6 +251,10 @@ function App() {
 
   async function continueAuthenticatedSession(authenticatedUser) {
     try {
+      if (isPublicWebsitePath && currentPathname !== '/login') {
+        setAuthUser(authenticatedUser)
+        return
+      }
       const factor = await getPendingTotpFactor()
       setAuthUser(authenticatedUser)
       if (factor) {
@@ -202,18 +264,24 @@ function App() {
         setMode('mfa-challenge')
       } else {
         setMfaFactorId('')
+        if (isCustomerDashboardPath || currentPathname === '/login' || window.location.pathname.startsWith(ACCOUNT_APP_PATH)) {
+          window.history.replaceState(null, '', '/dashboard')
+        }
         setMode('dashboard')
       }
     } catch (error) {
       await supabase?.auth.signOut()
       setAuthUser(null)
-      setMode(isAdminPath ? 'sign-in' : 'welcome')
+      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login' ? 'sign-in' : 'welcome')
       setAuthMessage(getFriendlyErrorMessage(error, 'We could not verify your sign-in security. Please sign in again.'))
       setAuthMessageType('error')
     }
   }
 
   function changeMode(nextMode) {
+    if (!isAdminPath && (nextMode === 'sign-in' || nextMode === 'create-account')) {
+      window.history.pushState(null, '', nextMode === 'sign-in' ? '/login' : '/open-account')
+    }
     setMode(nextMode)
     setAuthMessage('')
     setAuthMessageType('error')
@@ -656,7 +724,8 @@ function App() {
   async function handleSignOut() {
     if (!supabase) {
       clearApplicationDraft()
-      setMode(isAdminPath ? 'sign-in' : 'welcome')
+      if (!isAdminPath) window.history.replaceState(null, '', '/login')
+      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login' ? 'sign-in' : 'welcome')
       setAuthUser(null)
       return
     }
@@ -670,7 +739,8 @@ function App() {
       }
       clearApplicationDraft()
       setAuthUser(null)
-      setMode(isAdminPath ? 'sign-in' : 'welcome')
+      if (!isAdminPath) window.history.replaceState(null, '', '/login')
+      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login' ? 'sign-in' : 'welcome')
       return null
     } catch (error) {
       const message = getFriendlyErrorMessage(error, 'We could not sign you out. Please try again.')
@@ -740,13 +810,17 @@ function App() {
       return <AdminLayout onSignOut={handleSignOut} user={authUser} />
     }
 
+    if (mode === 'dashboard' && authUser && isCustomerDashboardPath && !customerDashboardPaths.includes(currentPathname)) {
+      return <PublicSite pathname={currentPathname} />
+    }
+
     return <AdminAccessDenied onSignOut={handleSignOut} />
   }
 
   if (mode === 'dashboard' && authUser) {
     return (
       <main className="account-app account-app--dashboard">
-        <Dashboard onSignOut={handleSignOut} user={authUser} />
+        <Dashboard onSignOut={handleSignOut} routePath={currentPathname} user={authUser} />
         {actionFeedback && (
           <ActionToast
             key={actionFeedback.id || actionFeedback.message}
@@ -763,6 +837,52 @@ function App() {
     return <main className="account-app account-app--welcome" aria-live="polite">Checking secure session…</main>
   }
 
+  if (mode === 'welcome' && currentPathname === '/') {
+    return <PublicSite pathname="/" />
+  }
+
+  if (mode === 'sign-in' || mode === 'mfa-challenge' || mode === 'reset-password') {
+    return (
+      <PublicLayout pathname="/login">
+        <LoginPage
+          authBusy={authBusy}
+          authMessage={authMessage}
+          authMessageType={authMessageType}
+          handleForgotPassword={handleForgotPassword}
+          handleSubmit={handleSubmit}
+          mode={mode}
+          mfaCode={mfaCode}
+          onCancel={async () => {
+            await supabase?.auth.signOut()
+            setAuthUser(null)
+            setMfaFactorId('')
+            setMfaCode('')
+            setSignInStep(1)
+            setMode('sign-in')
+          }}
+          onEnroll={() => changeMode('create-account')}
+          rememberUsername={rememberUsername}
+          setMfaCode={setMfaCode}
+          setRememberUsername={setRememberUsername}
+          setShowPassword={setShowPassword}
+          setSignInStep={setSignInStep}
+          setSignInUsername={setSignInUsername}
+          showPassword={showPassword}
+          signInStep={signInStep}
+          signInUsername={signInUsername}
+        />
+      </PublicLayout>
+    )
+  }
+
+  if (!isAdminPath &&
+      !isPasswordRecoveryPath() &&
+      !isCustomerDashboardPath &&
+      ![ '/login', '/open-account', ACCOUNT_APP_PATH ].includes(currentPathname) &&
+      !currentPathname.startsWith(`${ACCOUNT_APP_PATH}/`)) {
+    return <PublicSite pathname={currentPathname} />
+  }
+
   return (
     <main className={`account-app${mode === 'create-account' ? ' account-app--setup' : mode === 'welcome' ? ' account-app--welcome' : mode === 'sign-in' || mode === 'reset-password' ? ' account-app--sign-in' : ''}`}>
       {actionFeedback && (
@@ -773,100 +893,276 @@ function App() {
           onDismiss={dismissActionFeedback}
         />
       )}
-      <header className="account-app__header">
-        <div className="account-app__header-brand">
-          <a className="account-app__brand" href="/" aria-label="Cedarline home">
-            <span className="account-app__brand-mark" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            Cedarline
-          </a>
-        </div>
-        <div className="account-app__header-actions">
-          <div className="account-app__help-wrap">
-            <button
-              className="account-app__help-button"
-              type="button"
-            >
-              Need help?
-              <span aria-hidden="true">▾</span>
-            </button>
+      <header className={`account-app__header${mode === 'welcome' ? ' account-app__header--home' : ''}`}>
+        {mode === 'welcome' ? (
+          <div className="account-app__header-inner">
+            <a className="account-app__brand" href="/" aria-label="Cedarline home">
+              <span className="account-app__brand-mark" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              Cedarline
+            </a>
+            <nav className="account-app__nav" aria-label="Main navigation">
+              <a href="/">Home</a>
+              <a href="/personal-banking">Personal Banking</a>
+              <a href="/business-banking">Business Banking</a>
+              <a href="/services">Services</a>
+              <a href="/about">About Us</a>
+              <a href="/contact">Contact</a>
+            </nav>
+            <div className="account-app__header-actions">
+              <a className="account-app__header-login" href="/login">Login</a>
+              <a className="account-app__header-open" href="/open-account">Open Account</a>
+            </div>
           </div>
-          {mode === 'create-account' ? (
-            <button
-              className="account-app__finish-button"
-              onClick={finishLater}
-              type="button"
-            >
-              Finish later
-            </button>
-          ) : null}
-        </div>
+        ) : (
+          <>
+            <div className="account-app__header-brand">
+              <a className="account-app__brand" href="/" aria-label="Cedarline home">
+                <span className="account-app__brand-mark" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                Cedarline
+              </a>
+            </div>
+            <div className="account-app__header-actions">
+              <div className="account-app__help-wrap">
+                <button
+                  className="account-app__help-button"
+                  type="button"
+                >
+                  Need help?
+                  <span aria-hidden="true">▾</span>
+                </button>
+              </div>
+              {mode === 'create-account' ? (
+                <button
+                  className="account-app__finish-button"
+                  onClick={finishLater}
+                  type="button"
+                >
+                  Finish later
+                </button>
+              ) : null}
+            </div>
+          </>
+        )}
       </header>
 
       {mode === 'welcome' ? (
-        <section className="account-app__welcome-card" aria-labelledby="welcome-title">
-          <div className="account-app__welcome-content">
-            <div className="account-app__welcome-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none">
-                <path d="M16 27c0-9 8-15 20-15 8 0 15 4 18 11l5 2 2 8-4 4h-4c-2 8-9 13-19 13-3 0-6-.5-8.5-1.5L19 54c-4 0-6-4-4-7l2-3c-3-4-5-9-5-14l-4-2c-2-2-1-5 2-6l6-1Z" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M30 13c-1-6 3-10 8-10 5 0 8 4 8 8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="46" cy="25" r="2.5" fill="var(--account-green)" />
-                <path d="M23 25c2-2 4-2 6 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </div>
-            <div className="account-app__welcome-main">
-              <h1 id="welcome-title">Let’s get started!</h1>
-              <p className="account-app__welcome-description">
-                Start a new Cedarline account application. Have the following information ready to complete the application.
-              </p>
-
-              <h2>What you’ll need:</h2>
-              <ul className="account-app__requirements">
-                <li>
-                  <svg aria-hidden="true" viewBox="0 0 40 36" fill="none">
-                    <rect x="3" y="5" width="34" height="26" rx="1" />
-                    <path d="m4 7 16 13L36 7" />
-                  </svg>
-                  <span>Email address</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
-                    <rect x="6" y="17" width="28" height="19" rx="2" />
-                    <path d="M11 17v-5a9 9 0 0 1 18 0v5M11 25h18M11 30h18" />
-                  </svg>
-                  <span>Tax ID (SSN or ITIN)</span>
-                </li>
-                <li>
-                  <svg aria-hidden="true" viewBox="0 0 40 36" fill="none">
-                    <rect x="2.5" y="5" width="35" height="26" rx="1" />
-                    <circle cx="12" cy="14" r="4" />
-                    <path d="M6 27c0-4 2-7 6-7s6 3 6 7m5-12h10m-10 6h10m-10 6h7" />
-                  </svg>
-                  <span>
-                    Personal identification
-                    <small>                    (driver’s license, state ID, or passport)</small>
-                  </span>
-                </li>
-              </ul>
-
-              <p className="account-app__customer-question">
-                Are you an existing Cedarline customer or a new customer?
-              </p>
-              <div className="account-app__customer-actions">
-                <button className="account-app__customer-button" onClick={() => changeMode('sign-in')} type="button">
-                  Existing Customer
-                </button>
-                <button className="account-app__customer-button" onClick={() => changeMode('create-account')} type="button">
-                  New Customer
-                </button>
+        <div className="cedarline-homepage">
+          <section className="cedarline-hero" id="home">
+            <div className="cedarline-hero__inner">
+              <div className="cedarline-hero__content">
+                <span className="cedarline-hero__eyebrow">Welcome to Cedarline Bank</span>
+                <h1>Banking built around clarity and confidence.</h1>
+                <p>
+                  Thoughtful banking for everyday life, business growth and digital convenience—designed to help you move forward with control.
+                </p>
+                <div className="cedarline-hero__actions">
+                  <a className="cedarline-button cedarline-button--primary" href="/services">Explore Banking</a>
+                  <a className="cedarline-button cedarline-button--secondary" href="/login">Access Your Account</a>
+                </div>
               </div>
 
+              <div className="cedarline-hero__media" aria-label="Customer holding a Cedarline bank card">
+                <div className="cedarline-hero__image-wrap">
+                  <img alt="Customer holding a Cedarline bank card" src="/cedarline-hero.png" />
+                </div>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <section className="cedarline-services" id="services">
+            <div className="cedarline-section-heading">
+              <span className="cedarline-kicker">OUR SERVICES</span>
+              <h2>Financial services designed around your life.</h2>
+              <p>
+                Whether you&apos;re an individual or a business, Cedarline provides thoughtful banking solutions designed to support your financial goals.
+              </p>
+            </div>
+
+            <div className="cedarline-services__grid">
+              <article className="cedarline-service-card">
+                <div className="cedarline-service-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.8" />
+                    <path d="M5 18c1.6-2.8 4.2-4.2 7-4.2S17.4 15.2 19 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <h3>Personal Banking</h3>
+                <p>Everyday banking services designed around your personal financial needs.</p>
+                <a href="/personal-banking">Learn More</a>
+              </article>
+
+              <article className="cedarline-service-card">
+                <div className="cedarline-service-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M8 8.5h9.5a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H8A2 2 0 0 1 6 16.5V10.5a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.8" />
+                    <path d="M8 9V7.5A2.5 2.5 0 0 1 10.5 5H15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <h3>Business Banking</h3>
+                <p>Practical financial services designed to support your business operations.</p>
+                <a href="/business-banking">Learn More</a>
+              </article>
+
+              <article className="cedarline-service-card">
+                <div className="cedarline-service-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="6" width="16" height="12" rx="2" stroke="currentColor" strokeWidth="1.8" />
+                    <path d="M8 10h8M8 14h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <h3>Digital Banking</h3>
+                <p>A convenient digital experience for managing your banking activities.</p>
+                <a href="/security">Learn More</a>
+              </article>
+            </div>
+          </section>
+
+          <section className="cedarline-advantages" aria-label="Why choose Cedarline">
+            <div className="cedarline-advantages__header">
+              <span className="cedarline-kicker">Why Cedarline</span>
+              <h2>A more considered approach to banking.</h2>
+            </div>
+
+            <div className="cedarline-advantages__grid">
+              <article className="cedarline-advantage-card">
+                <div className="cedarline-advantage-card__icon" aria-hidden="true">✓</div>
+                <h3>Dependable Banking</h3>
+                <p>Financial services designed around consistency and reliability.</p>
+              </article>
+              <article className="cedarline-advantage-card">
+                <div className="cedarline-advantage-card__icon" aria-hidden="true">i</div>
+                <h3>Clear Financial Information</h3>
+                <p>Understand your banking services and make informed decisions.</p>
+              </article>
+              <article className="cedarline-advantage-card">
+                <div className="cedarline-advantage-card__icon" aria-hidden="true">↗</div>
+                <h3>Convenient Digital Access</h3>
+                <p>Access your banking experience through a straightforward digital interface.</p>
+              </article>
+              <article className="cedarline-advantage-card">
+                <div className="cedarline-advantage-card__icon" aria-hidden="true">◎</div>
+                <h3>Customer-Focused Services</h3>
+                <p>Banking designed around the needs of individuals and businesses.</p>
+              </article>
+            </div>
+          </section>
+
+          <section className="cedarline-feature cedarline-feature--individual" id="personal-banking">
+            <div className="cedarline-feature__image cedarline-feature__image--individual">
+              <img alt="Customer making a contactless card payment" src={homePersonalImage} />
+            </div>
+            <div className="cedarline-feature__content">
+              <span className="cedarline-kicker cedarline-kicker--dark">For Individuals</span>
+              <h2>Personal banking made simple.</h2>
+              <p>Manage your everyday financial activities with banking services designed around your needs.</p>
+              <a className="cedarline-button cedarline-button--primary cedarline-button--compact" href="/personal-banking">
+                Explore Personal Banking
+              </a>
+            </div>
+          </section>
+
+          <section className="cedarline-feature cedarline-feature--business" id="business-banking">
+            <div className="cedarline-feature__image cedarline-feature__image--business">
+              <img alt="Business owners reviewing plans together" src={homeBusinessImage} />
+            </div>
+            <div className="cedarline-feature__content">
+              <span className="cedarline-kicker cedarline-kicker--dark">For Businesses</span>
+              <h2>Supporting businesses at every stage.</h2>
+              <p>Explore financial services designed to support business operations and financial management.</p>
+              <a className="cedarline-button cedarline-button--primary cedarline-button--compact" href="/business-banking">
+                Explore Business Banking
+              </a>
+            </div>
+          </section>
+
+          <section className="cedarline-security" id="about">
+            <div className="cedarline-security__content">
+              <div className="cedarline-security__badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2.5 18.5 5v6.5c0 4.2-2.7 8.1-6.5 10.5-3.8-2.4-6.5-6.3-6.5-10.5V5L12 2.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                  <path d="M9.5 12.5 11.2 14l3.4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              <div>
+                <h2>Your financial security deserves attention.</h2>
+                <p>
+                  We believe customers should have clear information about protecting their accounts and managing their banking activities responsibly.
+                </p>
+              </div>
+            </div>
+
+            <ul className="cedarline-security__list">
+              <li>Account protection</li>
+              <li>Secure login practices</li>
+              <li>Fraud prevention awareness</li>
+              <li>Privacy and data protection</li>
+            </ul>
+
+            <a className="cedarline-button cedarline-button--secondary cedarline-button--dark" href="/security">
+              Learn About Security
+            </a>
+          </section>
+
+          <section className="cedarline-insights">
+            <div className="cedarline-section-heading cedarline-section-heading--inline">
+              <span className="cedarline-kicker">Financial Insights</span>
+              <h2>Stay informed with Cedarline.</h2>
+            </div>
+
+            <div className="cedarline-insights__grid">
+              <article className="cedarline-insight-card">
+                <img alt="Notebook and calculator used to plan finances" src={homeMoneyArticleImage} />
+                <div className="cedarline-insight-card__body">
+                  <span>Money Management</span>
+                  <h3>Smart Ways to Manage Your Money</h3>
+                  <p>Practical considerations for building responsible financial habits.</p>
+                  <a href="/insights/building-clearer-money-habits">Read More</a>
+                </div>
+              </article>
+
+              <article className="cedarline-insight-card">
+                <img alt="Business owners reviewing a financial plan" src={homeBusinessArticleImage} />
+                <div className="cedarline-insight-card__body">
+                  <span>Business</span>
+                  <h3>Growing Your Business Responsibly</h3>
+                  <p>Understand the importance of planning and managing business finances.</p>
+                  <a href="/insights/planning-for-business-cash-flow">Read More</a>
+                </div>
+              </article>
+
+              <article className="cedarline-insight-card">
+                <img alt="Person using a phone for digital financial tasks" src={homeDigitalArticleImage} />
+                <div className="cedarline-insight-card__body">
+                  <span>Financial Literacy</span>
+                  <h3>Understanding Digital Banking</h3>
+                  <p>Learn about the role of digital banking in everyday financial management.</p>
+                  <a href="/insights/safer-digital-banking-routines">Read More</a>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section className="cedarline-cta" id="contact">
+            <div className="cedarline-cta__content">
+              <h2>Discover a better banking experience.</h2>
+              <p>Explore the services and resources available through Cedarline Bank.</p>
+            </div>
+            <div className="cedarline-cta__actions">
+              <a className="cedarline-button cedarline-button--primary cedarline-button--light" href="/services">Explore Our Services</a>
+              <a className="cedarline-button cedarline-button--secondary cedarline-button--light" href="/login">
+                Access Your Account
+              </a>
+            </div>
+          </section>
+        </div>
       ) : mode === 'create-account' ? (
         <section className="account-app__setup-card" aria-labelledby="form-title">
           <div
@@ -1856,52 +2152,13 @@ function App() {
             </p>
             <p>
               Don’t have a Cedarline account?{' '}
-              <button className="account-app__text-button" onClick={() => changeMode('create-account')} type="button">Enroll now</button>.
+              <a className="account-app__text-button" href="/open-account">Enroll now</a>.
             </p>
           </div>
         </div>
       )}
 
-      <footer className="account-app__footer">
-        <nav className="account-app__footer-nav" aria-label="Cedarline information">
-          <span>Contact Us</span>
-          <span>Terms and Conditions</span>
-          <span>Privacy Pledge</span>
-          <span>Security</span>
-          <span>Notice at Collection</span>
-          <span>Online Tracking &amp; Advertising</span>
-          <span>Accessible Banking</span>
-          <span>Leave Feedback</span>
-        </nav>
-        <p className="account-app__footer-support">
-          Call Cedarline or visit <span>Cedarline Help &amp; Support</span>.
-        </p>
-        <section className="account-app__disclosure" aria-label="Product disclosures">
-          <h2>
-            Non-deposit products including investments, securities, mutual funds, insurance products, crypto assets, and annuities:
-          </h2>
-          <div className="account-app__disclosure-grid">
-            <span>Are not FDIC-insured</span>
-            <span>Are not bank guaranteed</span>
-            <span>May lose value</span>
-            <span>Are not deposits</span>
-            <span>Are not a condition of any banking activity</span>
-            <span>Are not insured by any government entity</span>
-          </div>
-        </section>
-        <div className="account-app__footer-legal">
-          <p>©2026 Cedarline. All rights reserved.</p>
-          <p>Cedarline, the Cedarline logo and the Cedarline green are Cedarline trademarks.</p>
-          <div className="account-app__footer-brand" aria-label="Cedarline">
-            <span className="account-app__brand-mark" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            <span>Cedarline</span>
-          </div>
-        </div>
-      </footer>
+      <ExistingFooter />
     </main>
   )
 }

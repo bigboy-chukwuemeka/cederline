@@ -4,6 +4,24 @@
     { "source": "/admin/:path*", "destination": "/" },
     { "source": "/reset-password", "destination": "/" },
     { "source": "/account-app", "destination": "/" },
-    { "source": "/account-app/:path*", "destination": "/" }
+    { "source": "/account-app/:path*", "destination": "/" },
+    { "source": "/about", "destination": "/" },
+    { "source": "/personal-banking", "destination": "/" },
+    { "source": "/business-banking", "destination": "/" },
+    { "source": "/digital-banking", "destination": "/" },
+    { "source": "/services", "destination": "/" },
+    { "source": "/security", "destination": "/" },
+    { "source": "/contact", "destination": "/" },
+    { "source": "/help", "destination": "/" },
+    { "source": "/faq", "destination": "/" },
+    { "source": "/insights", "destination": "/" },
+    { "source": "/insights/:path*", "destination": "/" },
+    { "source": "/privacy", "destination": "/" },
+    { "source": "/terms", "destination": "/" },
+    { "source": "/login", "destination": "/" },
+    { "source": "/open-account", "destination": "/" },
+    { "source": "/dashboard", "destination": "/" },
+    { "source": "/dashboard/:path*", "destination": "/" },
+    { "source": "/(.*)", "destination": "/" }
   ]
 }
