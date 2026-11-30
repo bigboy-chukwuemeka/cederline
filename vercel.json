@@ -1,6 +1,7 @@
 {
   "redirects": [
-    { "source": "/login", "destination": "/login_q996a1ea10e", "permanent": true }
+    { "source": "/login", "destination": "/q996a1ea10e_ts-Login", "permanent": true },
+    { "source": "/login_q996a1ea10e", "destination": "/q996a1ea10e_ts-Login", "permanent": true }
   ],
   "rewrites": [
     { "source": "/admin", "destination": "/" },
@@ -21,7 +22,7 @@
     { "source": "/insights/:path*", "destination": "/" },
     { "source": "/privacy", "destination": "/" },
     { "source": "/terms", "destination": "/" },
-    { "source": "/login_q996a1ea10e", "destination": "/" },
+    { "source": "/q996a1ea10e_ts-Login", "destination": "/" },
     { "source": "/open-account", "destination": "/" },
     { "source": "/dashboard", "destination": "/" },
     { "source": "/dashboard/:path*", "destination": "/" },
