@@ -1,5 +1,5 @@
-import privacyImage from '../assets/images/q0a4732c089.jpg'
-import PageHero from '../components/q42f1b86327.jsx'
+import privacyImage from '../assets/images/privacy_q0a4732c089.jpg'
+import PageHero from '../components/PageHero_q42f1b86327.jsx'
 
 const sections = [
   ['Your information', 'Cedarline treats personal information with care and uses it to support customer relationships and banking services.'],

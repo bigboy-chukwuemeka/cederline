@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import helpImage from '../assets/images/qccce83da9e.jpg'
-import Callout from '../components/q2801fe3301.jsx'
-import PageHero from '../components/q42f1b86327.jsx'
-import { helpArticles } from '../data/q3d23790f51.js'
+import helpImage from '../assets/images/help_qccce83da9e.jpg'
+import Callout from '../components/Callout_q2801fe3301.jsx'
+import PageHero from '../components/PageHero_q42f1b86327.jsx'
+import { helpArticles } from '../data/publicContent_q3d23790f51.js'
 
 export default function Help() {
   const [query, setQuery] = useState('')

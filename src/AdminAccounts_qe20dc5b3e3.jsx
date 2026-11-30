@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import './q58d6b19a05.css'
-import { supabase } from './lib/q91a083fa09.js'
-import AdminSelect from './components/q06aebbbaf1.jsx'
-import ActionToast from './qb36cdab817.jsx'
+import './AdminAccounts_q58d6b19a05.css'
+import { supabase } from './lib/supabase_q91a083fa09.js'
+import AdminSelect from './components/AdminSelect_q06aebbbaf1.jsx'
+import ActionToast from './ActionToast_qb36cdab817.jsx'
 
 const PAGE_SIZE = 8
 

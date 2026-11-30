@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import './q1facad7848.css'
-import { supabase } from './lib/q91a083fa09.js'
-import AdminSelect from './components/q06aebbbaf1.jsx'
+import './AdminTransactions_q1facad7848.css'
+import { supabase } from './lib/supabase_q91a083fa09.js'
+import AdminSelect from './components/AdminSelect_q06aebbbaf1.jsx'
 
 const PAGE_SIZE = 10
 const statusOptions = [

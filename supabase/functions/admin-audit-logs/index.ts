@@ -1,4 +1,4 @@
-import { getVerifiedAdminContext } from '../_shared/q87b317627b.ts'
+import { getVerifiedAdminContext } from '../_shared/admin-auth_q87b317627b.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

@@ -1,4 +1,4 @@
-import loginImage from '../assets/images/qdbf6d6246d.jpg'
+import loginImage from '../assets/images/login-security_qdbf6d6246d.jpg'
 
 function LoginVisual() {
   return (

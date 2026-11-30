@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from './lib/q91a083fa09.js'
-import AdminSelect from './components/q06aebbbaf1.jsx'
-import './q94ec8f3e8f.css'
+import { supabase } from './lib/supabase_q91a083fa09.js'
+import AdminSelect from './components/AdminSelect_q06aebbbaf1.jsx'
+import './AdminMessages_q94ec8f3e8f.css'
 
 const messagePriorities = [
   { value: 'normal', label: 'Normal' },

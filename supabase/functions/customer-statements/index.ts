@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'https://esm.sh/pdf-lib@1.17.1'
-import { sendCustomerNotificationEmail } from '../_shared/q340d13bac8.ts'
+import { sendCustomerNotificationEmail } from '../_shared/send-notification-email_q340d13bac8.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

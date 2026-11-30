@@ -1,5 +1,5 @@
-import contactImage from '../assets/images/q436954add0.jpg'
-import PageHero from '../components/q42f1b86327.jsx'
+import contactImage from '../assets/images/contact_q436954add0.jpg'
+import PageHero from '../components/PageHero_q42f1b86327.jsx'
 
 export default function Contact() {
   return (

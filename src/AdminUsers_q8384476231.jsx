@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import './q5e45b67bc2.css'
-import { supabase } from './lib/q91a083fa09.js'
-import AdminSelect from './components/q06aebbbaf1.jsx'
+import './AdminUsers_q5e45b67bc2.css'
+import { supabase } from './lib/supabase_q91a083fa09.js'
+import AdminSelect from './components/AdminSelect_q06aebbbaf1.jsx'
 
 const PAGE_SIZE = 8
 const joinedFilters = [

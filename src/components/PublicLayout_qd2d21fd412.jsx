@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import ExistingFooter from '../q889a5a3bee.jsx'
-import PublicNavbar from './q0e3813fe2e.jsx'
+import ExistingFooter from '../ExistingFooter_q889a5a3bee.jsx'
+import PublicNavbar from './PublicNavbar_q0e3813fe2e.jsx'
 
 const pageTitles = {
   '/': 'Home',

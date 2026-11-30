@@ -1,6 +1,6 @@
-import teamImage from '../assets/images/q4eb405718c.jpg'
-import Callout from '../components/q2801fe3301.jsx'
-import PageHero from '../components/q42f1b86327.jsx'
+import teamImage from '../assets/images/about-team_q4eb405718c.jpg'
+import Callout from '../components/Callout_q2801fe3301.jsx'
+import PageHero from '../components/PageHero_q42f1b86327.jsx'
 
 const values = [
   ['Integrity', 'Act with honesty and care in how information and services are presented.'],

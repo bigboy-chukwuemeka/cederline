@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import './q08208cc137.css'
+import './AdminSelect_q08208cc137.css'
 
 export default function AdminSelect({ ariaLabel, className = '', label, onChange, options, value }) {
   const generatedId = useId()

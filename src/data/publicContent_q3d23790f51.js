@@ -1,6 +1,6 @@
-import moneyImage from '../assets/images/q10b2772133.jpg'
-import businessImage from '../assets/images/q38a5833fdd.jpg'
-import digitalImage from '../assets/images/qf07bcb11d4.jpg'
+import moneyImage from '../assets/images/insight-money_q10b2772133.jpg'
+import businessImage from '../assets/images/insight-business_q38a5833fdd.jpg'
+import digitalImage from '../assets/images/insight-digital_qf07bcb11d4.jpg'
 
 export const faqGroups = [
   {

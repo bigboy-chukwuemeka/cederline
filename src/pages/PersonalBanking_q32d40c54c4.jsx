@@ -1,8 +1,8 @@
-import personalImage from '../assets/images/q61e15d3581.jpg'
-import Callout from '../components/q2801fe3301.jsx'
-import FAQList from '../components/q7e4c0e3e13.jsx'
-import PageHero from '../components/q42f1b86327.jsx'
-import { faqGroups } from '../data/q3d23790f51.js'
+import personalImage from '../assets/images/personal-banking_q61e15d3581.jpg'
+import Callout from '../components/Callout_q2801fe3301.jsx'
+import FAQList from '../components/FAQList_q7e4c0e3e13.jsx'
+import PageHero from '../components/PageHero_q42f1b86327.jsx'
+import { faqGroups } from '../data/publicContent_q3d23790f51.js'
 
 const personalFaqs = [{
   title: 'Personal Banking',

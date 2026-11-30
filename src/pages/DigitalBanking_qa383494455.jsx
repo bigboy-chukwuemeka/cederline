@@ -1,6 +1,6 @@
-import digitalImage from '../assets/images/qbc7af429e0.jpg'
-import Callout from '../components/q2801fe3301.jsx'
-import PageHero from '../components/q42f1b86327.jsx'
+import digitalImage from '../assets/images/digital-banking_qbc7af429e0.jpg'
+import Callout from '../components/Callout_q2801fe3301.jsx'
+import PageHero from '../components/PageHero_q42f1b86327.jsx'
 
 const digitalTopics = [
   ['01', 'Access on your terms', 'Digital banking makes it easier to reach account information across supported devices. Sign in through the Cedarline website on a trusted device.'],

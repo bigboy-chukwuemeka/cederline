@@ -1,5 +1,5 @@
-import termsImage from '../assets/images/qdbad61e80f.jpg'
-import PageHero from '../components/q42f1b86327.jsx'
+import termsImage from '../assets/images/terms_qdbad61e80f.jpg'
+import PageHero from '../components/PageHero_q42f1b86327.jsx'
 
 const sections = [
   ['Using this website', 'Use Cedarline’s website to explore banking services, access online account tools and find support resources.'],

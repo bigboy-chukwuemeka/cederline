@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { supabase } from './lib/q91a083fa09.js'
-import './q6b646d575e.css'
-import AdminSelect from './components/q06aebbbaf1.jsx'
+import { supabase } from './lib/supabase_q91a083fa09.js'
+import './AdminAuditLogs_q6b646d575e.css'
+import AdminSelect from './components/AdminSelect_q06aebbbaf1.jsx'
 
 const PAGE_SIZE = 20
 

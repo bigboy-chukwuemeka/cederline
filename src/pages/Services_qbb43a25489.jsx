@@ -1,8 +1,8 @@
-import servicesImage from '../assets/images/qa872e5fe5e.jpg'
-import Callout from '../components/q2801fe3301.jsx'
-import PageHero from '../components/q42f1b86327.jsx'
-import ServiceCard from '../components/q9c43be3cd9.jsx'
-import { services } from '../data/q3d23790f51.js'
+import servicesImage from '../assets/images/services-finance_qa872e5fe5e.jpg'
+import Callout from '../components/Callout_q2801fe3301.jsx'
+import PageHero from '../components/PageHero_q42f1b86327.jsx'
+import ServiceCard from '../components/ServiceCard_q9c43be3cd9.jsx'
+import { services } from '../data/publicContent_q3d23790f51.js'
 
 export default function Services() {
   return (
