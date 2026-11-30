@@ -712,7 +712,18 @@ function RegisteredTransferFlow({ accounts, onActionFeedback, onReturnToDashboar
         if (requestId !== recipientSearchRequest.current) return
         if (searchError) throw searchError
         setRecipientResults(data || [])
-        setRecipientSearchMessage(data?.length ? '' : 'No matching open accounts found.')
+        const queryIsNumeric = /^\d+$/.test(query)
+        const matchesOwnAccount = accounts.some((account) =>
+          account.account_number === query
+          || (queryIsNumeric && query.length >= 4 && (
+            account.account_number.startsWith(query)
+            || (query.length === 4 && account.account_number.endsWith(query))
+          )))
+        setRecipientSearchMessage(data?.length
+          ? ''
+          : matchesOwnAccount
+            ? 'That number belongs to one of your accounts. Choose another Cedarline customer’s account.'
+            : 'No matching open accounts found.')
       } catch (searchError) {
         if (requestId === recipientSearchRequest.current) {
           setError(searchError.message || 'Could not search registered accounts. Please try again.')
@@ -726,7 +737,7 @@ function RegisteredTransferFlow({ accounts, onActionFeedback, onReturnToDashboar
       window.clearTimeout(timer)
       recipientSearchRequest.current += 1
     }
-  }, [recipientQuery, selectedRecipient])
+  }, [accounts, recipientQuery, selectedRecipient])
 
   function reviewTransfer(event) {
     event.preventDefault()
