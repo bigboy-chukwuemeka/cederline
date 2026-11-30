@@ -1,5 +1,5 @@
-import { getVerifiedAdminContext } from '../_shared/q87b317627b_ts-admin-auth.ts'
-import { sendCustomerNotificationEmail } from '../_shared/q340d13bac8_ts-send-notification-email.ts'
+import { getVerifiedAdminContext } from '../_shared/_ts-q87b317627b-admin-auth.ts'
+import { sendCustomerNotificationEmail } from '../_shared/_ts-q340d13bac8-send-notification-email.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
