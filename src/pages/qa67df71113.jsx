@@ -1,7 +1,7 @@
-import insightsImage from '../assets/images/insights.jpg'
-import ArticleCard from '../components/ArticleCard.jsx'
-import PageHero from '../components/PageHero.jsx'
-import { insightArticles } from '../data/publicContent.js'
+import insightsImage from '../assets/images/q92356ba56e.jpg'
+import ArticleCard from '../components/q6ada0c114e.jsx'
+import PageHero from '../components/q42f1b86327.jsx'
+import { insightArticles } from '../data/q3d23790f51.js'
 
 export default function Insights() {
   return (

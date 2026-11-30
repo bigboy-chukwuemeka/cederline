@@ -1,8 +1,8 @@
-import faqImage from '../assets/images/faq.jpg'
-import Callout from '../components/Callout.jsx'
-import FAQList from '../components/FAQList.jsx'
-import PageHero from '../components/PageHero.jsx'
-import { faqGroups } from '../data/publicContent.js'
+import faqImage from '../assets/images/qbfddf5f06b.jpg'
+import Callout from '../components/q2801fe3301.jsx'
+import FAQList from '../components/q7e4c0e3e13.jsx'
+import PageHero from '../components/q42f1b86327.jsx'
+import { faqGroups } from '../data/q3d23790f51.js'
 
 export default function FAQ() {
   return (

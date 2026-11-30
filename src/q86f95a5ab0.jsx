@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import './AdminDashboard.css'
-import { ADMIN_BASE_PATH } from './lib/routes.js'
-import { supabase } from './lib/supabase.js'
+import './qad3dbcc1e8.css'
+import { ADMIN_BASE_PATH } from './lib/qf98b27af6a.js'
+import { supabase } from './lib/q91a083fa09.js'
 
 const metrics = [
   { key: 'total_users', label: 'Total users', icon: 'users', description: 'Customer profiles' },

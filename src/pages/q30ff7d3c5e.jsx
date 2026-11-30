@@ -1,9 +1,9 @@
-import personalImage from '../assets/images/personal-banking.jpg'
-import businessImage from '../assets/images/business-banking.jpg'
-import homeHeroImage from '../assets/images/contact.jpg'
-import moneyImage from '../assets/images/insight-money.jpg'
-import articleBusinessImage from '../assets/images/insight-business.jpg'
-import articleDigitalImage from '../assets/images/insight-digital.jpg'
+import personalImage from '../assets/images/q61e15d3581.jpg'
+import businessImage from '../assets/images/q5d1ae7951b.jpg'
+import homeHeroImage from '../assets/images/q436954add0.jpg'
+import moneyImage from '../assets/images/q10b2772133.jpg'
+import articleBusinessImage from '../assets/images/q38a5833fdd.jpg'
+import articleDigitalImage from '../assets/images/qf07bcb11d4.jpg'
 
 export default function Home() {
   return (

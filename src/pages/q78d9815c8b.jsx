@@ -1,6 +1,6 @@
-import { insightArticles } from '../data/publicContent.js'
-import PageHero from '../components/PageHero.jsx'
-import NotFound from './NotFound.jsx'
+import { insightArticles } from '../data/q3d23790f51.js'
+import PageHero from '../components/q42f1b86327.jsx'
+import NotFound from './qbe90972744.jsx'
 
 export default function InsightArticle({ slug }) {
   const article = insightArticles.find((item) => item.slug === slug)

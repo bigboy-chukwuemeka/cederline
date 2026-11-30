@@ -1,26 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import './App.css'
-import ActionToast from './ActionToast.jsx'
-import AdminAccessDenied, { AdminLayout } from './AdminLayout.jsx'
-import Dashboard from './Dashboard.jsx'
-import ExistingFooter from './ExistingFooter.jsx'
-import LoginPage from './pages/Login.jsx'
-import homePersonalImage from './assets/images/personal-banking.jpg'
-import homeBusinessImage from './assets/images/business-banking.jpg'
-import homeMoneyArticleImage from './assets/images/insight-money.jpg'
-import homeBusinessArticleImage from './assets/images/insight-business.jpg'
-import homeDigitalArticleImage from './assets/images/insight-digital.jpg'
-import PublicLayout from './components/PublicLayout.jsx'
-import PublicSite from './PublicSite.jsx'
-import { isAdminUser } from './lib/adminAuth.js'
+import './q0011098ff6.css'
+import ActionToast from './qb36cdab817.jsx'
+import AdminAccessDenied, { AdminLayout } from './q0d523d075c.jsx'
+import Dashboard from './qa6f967c5e5.jsx'
+import ExistingFooter from './q889a5a3bee.jsx'
+import LoginPage from './pages/q996a1ea10e.jsx'
+import homePersonalImage from './assets/images/q61e15d3581.jpg'
+import homeBusinessImage from './assets/images/q5d1ae7951b.jpg'
+import homeMoneyArticleImage from './assets/images/q10b2772133.jpg'
+import homeBusinessArticleImage from './assets/images/q38a5833fdd.jpg'
+import homeDigitalArticleImage from './assets/images/qf07bcb11d4.jpg'
+import PublicLayout from './components/qd2d21fd412.jsx'
+import PublicSite from './q4cfed59002.jsx'
+import { isAdminUser } from './lib/q4a4f3b86b1.js'
 import {
   ACCOUNT_APP_PATH,
   getAccountAppRedirectUrl,
   getPasswordRecoveryRedirectUrl,
   isAdminPathname,
   isPasswordRecoveryPath,
-} from './lib/routes.js'
-import { supabase, supabaseConfigurationMessage } from './lib/supabase.js'
+} from './lib/qf98b27af6a.js'
+import { supabase, supabaseConfigurationMessage } from './lib/q91a083fa09.js'
 
 const MAX_ID_FILE_SIZE = 10 * 1024 * 1024
 const SIGN_IN_SLOW_NOTICE_DELAY = 8000
@@ -971,7 +971,7 @@ function App() {
 
               <div className="cedarline-hero__media" aria-label="Customer holding a Cedarline bank card">
                 <div className="cedarline-hero__image-wrap">
-                  <img alt="Customer holding a Cedarline bank card" src="/cedarline-hero.png" />
+                  <img alt="Customer holding a Cedarline bank card" src="/q58fa6fbbd4.png" />
                 </div>
               </div>
             </div>

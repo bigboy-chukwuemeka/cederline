@@ -1,8 +1,8 @@
-import businessImage from '../assets/images/business-banking.jpg'
-import Callout from '../components/Callout.jsx'
-import FAQList from '../components/FAQList.jsx'
-import PageHero from '../components/PageHero.jsx'
-import { faqGroups } from '../data/publicContent.js'
+import businessImage from '../assets/images/q5d1ae7951b.jpg'
+import Callout from '../components/q2801fe3301.jsx'
+import FAQList from '../components/q7e4c0e3e13.jsx'
+import PageHero from '../components/q42f1b86327.jsx'
+import { faqGroups } from '../data/q3d23790f51.js'
 
 const businessTopics = [
   ['01', 'Business account services', 'Explore ways to organise business income, expenses and financial records.'],

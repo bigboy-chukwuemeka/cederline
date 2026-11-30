@@ -1,6 +1,6 @@
-import securityImage from '../assets/images/security.jpg'
-import Callout from '../components/Callout.jsx'
-import PageHero from '../components/PageHero.jsx'
+import securityImage from '../assets/images/q9a358b8090.jpg'
+import Callout from '../components/q2801fe3301.jsx'
+import PageHero from '../components/q42f1b86327.jsx'
 
 const tips = [
   ['Protecting your account', 'Review account activity regularly and act promptly if you notice something unusual.'],
