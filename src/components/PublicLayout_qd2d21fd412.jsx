@@ -16,7 +16,7 @@ const pageTitles = {
   '/insights': 'Financial Insights',
   '/privacy': 'Privacy Policy',
   '/terms': 'Terms and Conditions',
-  '/login': 'Sign in',
+  '/login_q996a1ea10e': 'Sign in',
 }
 
 export default function PublicLayout({ children, pathname }) {

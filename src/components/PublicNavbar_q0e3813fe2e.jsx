@@ -56,7 +56,7 @@ export default function PublicNavbar({ pathname }) {
           </div>
         </details>
 
-        <a className="public-nav__login" href="/login">Login</a>
+        <a className="public-nav__login" href="/login_q996a1ea10e">Login</a>
         <a className="public-nav__open" href="/open-account">Open Account</a>
       </nav>
     </header>

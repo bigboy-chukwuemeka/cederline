@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/login", "destination": "/login_q996a1ea10e", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/admin", "destination": "/" },
     { "source": "/admin/:path*", "destination": "/" },
@@ -18,7 +21,7 @@
     { "source": "/insights/:path*", "destination": "/" },
     { "source": "/privacy", "destination": "/" },
     { "source": "/terms", "destination": "/" },
-    { "source": "/login", "destination": "/" },
+    { "source": "/login_q996a1ea10e", "destination": "/" },
     { "source": "/open-account", "destination": "/" },
     { "source": "/dashboard", "destination": "/" },
     { "source": "/dashboard/:path*", "destination": "/" },

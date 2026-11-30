@@ -157,7 +157,7 @@ function App() {
       ? 'reset-password'
       : isAdminPath || window.location.pathname.startsWith(ACCOUNT_APP_PATH)
         ? 'sign-in'
-        : isCustomerDashboardPath || currentPathname === '/login'
+        : isCustomerDashboardPath || currentPathname === '/login_q996a1ea10e'
           ? supabase ? 'dashboard' : 'sign-in'
           : currentPathname === '/open-account'
             ? 'create-account'
@@ -194,7 +194,7 @@ function App() {
 
   useEffect(() => {
     if (!supabase) {
-      if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login')
+      if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login_q996a1ea10e')
       return undefined
     }
 
@@ -206,8 +206,8 @@ function App() {
         setMode('reset-password')
       } else if (event === 'SIGNED_OUT') {
         const signedOutFromDashboard = window.location.pathname.startsWith('/dashboard')
-        if (signedOutFromDashboard && !isAdminPath) window.history.replaceState(null, '', '/login')
-        setMode(isAdminPath || signedOutFromDashboard || currentPathname === '/login' ? 'sign-in' : 'welcome')
+        if (signedOutFromDashboard && !isAdminPath) window.history.replaceState(null, '', '/login_q996a1ea10e')
+        setMode(isAdminPath || signedOutFromDashboard || currentPathname === '/login_q996a1ea10e' ? 'sign-in' : 'welcome')
       }
     })
 
@@ -216,8 +216,8 @@ function App() {
       if (error) {
         setAuthMessage(getFriendlyErrorMessage(error, 'We could not check your secure session. Please try again.'))
         setAuthMessageType('error')
-        if (isCustomerDashboardPath || currentPathname === '/login') {
-          if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login')
+        if (isCustomerDashboardPath || currentPathname === '/login_q996a1ea10e') {
+          if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login_q996a1ea10e')
           setMode('sign-in')
         }
       } else {
@@ -226,8 +226,8 @@ function App() {
           setMode('reset-password')
         } else if (session) {
           await continueAuthenticatedSession(session.user)
-        } else if (isCustomerDashboardPath || currentPathname === '/login') {
-          if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login')
+        } else if (isCustomerDashboardPath || currentPathname === '/login_q996a1ea10e') {
+          if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login_q996a1ea10e')
           setMode('sign-in')
         }
       }
@@ -236,8 +236,8 @@ function App() {
       if (!isMounted) return
       setAuthMessage(getFriendlyErrorMessage(error, 'We could not check your secure session. Please try again.'))
       setAuthMessageType('error')
-      if (isCustomerDashboardPath || currentPathname === '/login') {
-        if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login')
+      if (isCustomerDashboardPath || currentPathname === '/login_q996a1ea10e') {
+        if (isCustomerDashboardPath) window.history.replaceState(null, '', '/login_q996a1ea10e')
         setMode('sign-in')
       }
       setAuthLoading(false)
@@ -251,7 +251,7 @@ function App() {
 
   async function continueAuthenticatedSession(authenticatedUser) {
     try {
-      if (isPublicWebsitePath && currentPathname !== '/login') {
+      if (isPublicWebsitePath && currentPathname !== '/login_q996a1ea10e') {
         setAuthUser(authenticatedUser)
         return
       }
@@ -264,7 +264,7 @@ function App() {
         setMode('mfa-challenge')
       } else {
         setMfaFactorId('')
-        if (isCustomerDashboardPath || currentPathname === '/login' || window.location.pathname.startsWith(ACCOUNT_APP_PATH)) {
+        if (isCustomerDashboardPath || currentPathname === '/login_q996a1ea10e' || window.location.pathname.startsWith(ACCOUNT_APP_PATH)) {
           window.history.replaceState(null, '', '/dashboard')
         }
         setMode('dashboard')
@@ -272,7 +272,7 @@ function App() {
     } catch (error) {
       await supabase?.auth.signOut()
       setAuthUser(null)
-      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login' ? 'sign-in' : 'welcome')
+      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login_q996a1ea10e' ? 'sign-in' : 'welcome')
       setAuthMessage(getFriendlyErrorMessage(error, 'We could not verify your sign-in security. Please sign in again.'))
       setAuthMessageType('error')
     }
@@ -280,7 +280,7 @@ function App() {
 
   function changeMode(nextMode) {
     if (!isAdminPath && (nextMode === 'sign-in' || nextMode === 'create-account')) {
-      window.history.pushState(null, '', nextMode === 'sign-in' ? '/login' : '/open-account')
+      window.history.pushState(null, '', nextMode === 'sign-in' ? '/login_q996a1ea10e' : '/open-account')
     }
     setMode(nextMode)
     setAuthMessage('')
@@ -724,8 +724,8 @@ function App() {
   async function handleSignOut() {
     if (!supabase) {
       clearApplicationDraft()
-      if (!isAdminPath) window.history.replaceState(null, '', '/login')
-      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login' ? 'sign-in' : 'welcome')
+      if (!isAdminPath) window.history.replaceState(null, '', '/login_q996a1ea10e')
+      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login_q996a1ea10e' ? 'sign-in' : 'welcome')
       setAuthUser(null)
       return
     }
@@ -739,8 +739,8 @@ function App() {
       }
       clearApplicationDraft()
       setAuthUser(null)
-      if (!isAdminPath) window.history.replaceState(null, '', '/login')
-      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login' ? 'sign-in' : 'welcome')
+      if (!isAdminPath) window.history.replaceState(null, '', '/login_q996a1ea10e')
+      setMode(isAdminPath || isCustomerDashboardPath || currentPathname === '/login_q996a1ea10e' ? 'sign-in' : 'welcome')
       return null
     } catch (error) {
       const message = getFriendlyErrorMessage(error, 'We could not sign you out. Please try again.')
@@ -843,7 +843,7 @@ function App() {
 
   if (mode === 'sign-in' || mode === 'mfa-challenge' || mode === 'reset-password') {
     return (
-      <PublicLayout pathname="/login">
+      <PublicLayout pathname="/login_q996a1ea10e">
         <LoginPage
           authBusy={authBusy}
           authMessage={authMessage}
@@ -878,7 +878,7 @@ function App() {
   if (!isAdminPath &&
       !isPasswordRecoveryPath() &&
       !isCustomerDashboardPath &&
-      ![ '/login', '/open-account', ACCOUNT_APP_PATH ].includes(currentPathname) &&
+      ![ '/login_q996a1ea10e', '/open-account', ACCOUNT_APP_PATH ].includes(currentPathname) &&
       !currentPathname.startsWith(`${ACCOUNT_APP_PATH}/`)) {
     return <PublicSite pathname={currentPathname} />
   }
@@ -913,7 +913,7 @@ function App() {
               <a href="/contact">Contact</a>
             </nav>
             <div className="account-app__header-actions">
-              <a className="account-app__header-login" href="/login">Login</a>
+              <a className="account-app__header-login" href="/login_q996a1ea10e">Login</a>
               <a className="account-app__header-open" href="/open-account">Open Account</a>
             </div>
           </div>
@@ -965,7 +965,7 @@ function App() {
                 </p>
                 <div className="cedarline-hero__actions">
                   <a className="cedarline-button cedarline-button--primary" href="/services">Explore Banking</a>
-                  <a className="cedarline-button cedarline-button--secondary" href="/login">Access Your Account</a>
+                  <a className="cedarline-button cedarline-button--secondary" href="/login_q996a1ea10e">Access Your Account</a>
                 </div>
               </div>
 
@@ -1157,7 +1157,7 @@ function App() {
             </div>
             <div className="cedarline-cta__actions">
               <a className="cedarline-button cedarline-button--primary cedarline-button--light" href="/services">Explore Our Services</a>
-              <a className="cedarline-button cedarline-button--secondary cedarline-button--light" href="/login">
+              <a className="cedarline-button cedarline-button--secondary cedarline-button--light" href="/login_q996a1ea10e">
                 Access Your Account
               </a>
             </div>

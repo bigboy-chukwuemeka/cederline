@@ -16,7 +16,7 @@ export default function Home() {
             <p>Thoughtful banking for everyday life, business growth and digital convenience—designed to help you move forward with control.</p>
             <div className="cedarline-hero__actions">
               <a className="cedarline-button cedarline-button--primary" href="/services">Explore Banking</a>
-              <a className="cedarline-button cedarline-button--secondary" href="/login">
+              <a className="cedarline-button cedarline-button--secondary" href="/login_q996a1ea10e">
                 Access Your Account <span aria-hidden="true">→</span>
               </a>
             </div>
@@ -104,7 +104,7 @@ export default function Home() {
 
       <section className="cedarline-cta" id="contact">
         <div className="cedarline-cta__content"><h2>Discover a better banking experience.</h2><p>Explore the services and resources available through Cedarline Bank.</p></div>
-        <div className="cedarline-cta__actions"><a className="cedarline-button cedarline-button--primary cedarline-button--light" href="/services">Explore Our Services</a><a className="cedarline-button cedarline-button--secondary cedarline-button--light" href="/login">Access Your Account</a></div>
+        <div className="cedarline-cta__actions"><a className="cedarline-button cedarline-button--primary cedarline-button--light" href="/services">Explore Our Services</a><a className="cedarline-button cedarline-button--secondary cedarline-button--light" href="/login_q996a1ea10e">Access Your Account</a></div>
       </section>
     </div>
   )
