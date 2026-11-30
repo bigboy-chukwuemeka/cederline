@@ -946,7 +946,7 @@ function RegisteredTransferFlow({ accounts, onActionFeedback, onReturnToDashboar
                   { value: '', label: 'Select a checking or savings account' },
                   ...senderAccounts.map((account) => ({
                     value: account.id,
-                    label: `${account.name || accountDetails[account.account_type]?.name} · •• ${account.account_number.slice(-4)} · ${pendingReserves === null ? 'Loading available balance' : `${formatAccountBalance(Math.max(0, Number(account.balance) - (pendingReserves[account.id] || 0)), account.currency)} available`}`,
+                    label: `${account.name || accountDetails[account.account_type]?.name} · ${account.account_number} · ${pendingReserves === null ? 'Loading available balance' : `${formatAccountBalance(Math.max(0, Number(account.balance) - (pendingReserves[account.id] || 0)), account.currency)} available`}`,
                   })),
                 ]}
                 value={senderAccountId}
