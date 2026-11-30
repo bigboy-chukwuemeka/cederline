@@ -5,10 +5,10 @@ import PublicNavbar from './q0e3813fe2e.jsx'
 const pageTitles = {
   '/': 'Home',
   '/about': 'About Cedarline',
-  '/personal-banking': 'Personal Banking',
-  '/business-banking': 'Business Banking',
-  '/digital-banking': 'Digital Banking',
-  '/services': 'Banking Services',
+  '/personal-banking': 'Personal Finance',
+  '/business-banking': 'Business Finance',
+  '/digital-banking': 'Digital Access',
+  '/services': 'Our Services',
   '/security': 'Security Centre',
   '/contact': 'Contact Cedarline',
   '/help': 'Help Centre',
@@ -22,7 +22,7 @@ const pageTitles = {
 export default function PublicLayout({ children, pathname }) {
   useEffect(() => {
     const title = pageTitles[pathname] || (pathname.startsWith('/insights/') ? 'Financial Insights' : 'Page Not Found')
-    document.title = `${title} | Cedarline Bank`
+    document.title = `${title} | Cedarline`
   }, [pathname])
 
   return (
